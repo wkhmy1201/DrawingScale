@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 import os
 from pathlib import Path
 
@@ -30,6 +31,11 @@ def reference_pdfs():
     from tests.make_reference import generate
 
     return generate()
+
+
+@pytest.fixture
+def report_collector():
+    return _collector
 
 
 @pytest.fixture
@@ -67,5 +73,16 @@ def pytest_runtest_logreport(report):
 
 
 def pytest_sessionfinish(session, exitstatus):
+    dump = os.environ.get("DS_REPORT_JSON")
+    if dump:  # child run (e.g. other screen scale): hand rows back to the parent
+        Path(dump).write_text(
+            json.dumps(
+                {
+                    "rows": [r.__dict__ for r in _collector.rows],
+                    "outcomes": _collector.outcomes,
+                }
+            ),
+            encoding="utf-8",
+        )
     if session.config.getoption("--write-report"):
         _collector.write(ROOT / "docs" / "TEST_REPORT.md")

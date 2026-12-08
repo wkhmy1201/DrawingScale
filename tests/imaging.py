@@ -41,3 +41,26 @@ def cross_center_px(rgb: np.ndarray) -> tuple[float, float]:
 def to_array(samples: bytes, width: int, height: int, stride: int, channels: int = 3) -> np.ndarray:
     a = np.frombuffer(samples, dtype=np.uint8).reshape(height, stride)
     return a[:, : width * channels].reshape(height, width, channels)
+
+
+def darkness(rgb: np.ndarray) -> np.ndarray:
+    """0..1 darkness of grey/black ink; coloured pixels count less."""
+    f = rgb.astype(np.float64)
+    mean = f.mean(axis=2)
+    sat = (f.max(axis=2) - f.min(axis=2)) / 255.0
+    return np.clip(1.0 - mean / 255.0, 0.0, 1.0) * (1.0 - sat)
+
+
+def line_cross_center_px(rgb: np.ndarray, exclude_px: float) -> tuple[float, float]:
+    """Crossing point of a vertical and a horizontal dark line near the image centre.
+
+    x comes from the column profile of rows away from the centre band (only the
+    vertical line is there), y from the row profile of columns away from it.
+    """
+    w = darkness(rgb)
+    h, wd = w.shape
+    rows = np.abs(np.arange(h) + 0.5 - h / 2.0) > exclude_px
+    cols = np.abs(np.arange(wd) + 0.5 - wd / 2.0) > exclude_px
+    cx = _peak_centroid(w[rows, :].sum(axis=0))
+    cy = _peak_centroid(w[:, cols].sum(axis=1))
+    return cx, cy

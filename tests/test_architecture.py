@@ -31,3 +31,19 @@ def test_only_mupdf_backend_imports_pymupdf():
             continue
         bad = _imports(f) & {"pymupdf", "fitz"}
         assert not bad, f"{f.relative_to(ROOT)} imports {bad}; use PdfBackend"
+
+
+def test_session_and_store_have_no_gui():
+    """All scale/measurement rules live in Qt-free modules (tested without a screen)."""
+    for name in ("session.py", "store.py"):
+        f = ROOT / "drawingscale" / name
+        bad = _imports(f) & FORBIDDEN_IN_CORE
+        assert not bad, f"{name} imports {bad}"
+
+
+def test_no_measurement_from_screen_pixels():
+    """GUI code must not compute lengths itself: only via session/core (page coordinates)."""
+    for f in (ROOT / "drawingscale" / "app").glob("*.py"):
+        src = f.read_text(encoding="utf-8")
+        for bad in ("compute(", "distance_pt(", "k_mm_per_pt *"):
+            assert bad not in src, f"{f.name} contains '{bad}'"
