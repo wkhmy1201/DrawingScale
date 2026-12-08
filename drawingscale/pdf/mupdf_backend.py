@@ -46,9 +46,9 @@ def _raw_box(doc: pymupdf.Document, xref: int, key: str, fallback) -> tuple[floa
 
 
 class MupdfDocument(PdfDocument):
-    def __init__(self, path: str | Path) -> None:
+    def __init__(self, path: str | Path, compute_hash: bool = True) -> None:
         self.path = Path(path)
-        self.sha256 = file_sha256(self.path)
+        self.sha256 = file_sha256(self.path) if compute_hash else ""
         self._doc = pymupdf.open(self.path)
         self._dl: dict[int, pymupdf.DisplayList] = {}
         self._info: dict[int, PageInfo] = {}
@@ -124,5 +124,5 @@ class MupdfBackend(PdfBackend):
     name = "PyMuPDF"
     version = f"{pymupdf.__version__} (MuPDF {pymupdf.mupdf_version})"
 
-    def open(self, path: str | Path) -> MupdfDocument:
-        return MupdfDocument(path)
+    def open(self, path: str | Path, compute_hash: bool = True) -> MupdfDocument:
+        return MupdfDocument(path, compute_hash=compute_hash)

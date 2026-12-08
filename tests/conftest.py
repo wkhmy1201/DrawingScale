@@ -1,8 +1,13 @@
 from __future__ import annotations
 
+import os
 from pathlib import Path
 
 import pytest
+
+# GUI tests run headless unless DS_GUI_NATIVE=1 (then real windows appear).
+if os.environ.get("DS_GUI_NATIVE") != "1":
+    os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 from tests.reporting import ReportCollector, Row
 

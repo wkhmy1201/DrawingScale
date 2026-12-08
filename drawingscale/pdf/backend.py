@@ -87,7 +87,8 @@ class PdfBackend(ABC):
     version: str
 
     @abstractmethod
-    def open(self, path: str | Path) -> PdfDocument: ...
+    def open(self, path: str | Path, compute_hash: bool = True) -> PdfDocument:
+        """Open a document. ``compute_hash=False`` skips SHA-256 (render workers)."""
 
 
 def file_sha256(path: str | Path, chunk: int = 1 << 20) -> str:
