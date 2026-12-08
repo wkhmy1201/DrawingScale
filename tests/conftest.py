@@ -19,6 +19,14 @@ def pytest_addoption(parser):
     )
 
 
+@pytest.fixture(scope="session")
+def reference_pdfs():
+    """Generate the reference PDFs once per test session; returns {name: Path}."""
+    from tests.make_reference import generate
+
+    return generate()
+
+
 @pytest.fixture
 def record(request):
     """Record (and assert) one numeric comparison against a known truth.
