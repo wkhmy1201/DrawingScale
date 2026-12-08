@@ -86,6 +86,24 @@ def display_components(a: PagePoint, b: PagePoint, rotation: int) -> tuple[float
     return abs(dx), abs(dy)
 
 
+def axis_locked(a: PagePoint, bx: float, by: float, rotation: int) -> tuple[float, float]:
+    """Shift-lock: move B so that A->B is horizontal or vertical ON SCREEN.
+
+    Done in page space. The displayed axes are the page axes after /Rotate; the
+    rotation's linear part is a signed permutation, so the locked component is
+    exactly zero in the displayed frame. The dominant displayed component wins.
+    """
+    r = page_rotation(normalize_rotation(rotation), 1.0, 1.0)
+    dx, dy = r.apply_vector(bx - a.x, by - a.y)
+    if abs(dx) >= abs(dy):
+        dy = 0.0
+    else:
+        dx = 0.0
+    inv = r.inverse()
+    ux, uy = inv.apply_vector(dx, dy)
+    return a.x + ux, a.y + uy
+
+
 def _real_sigma(k: float, s2: float, length_pt: float, u_k: float | None) -> float:
     pointing = k * k * s2
     if u_k is None:

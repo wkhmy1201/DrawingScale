@@ -173,6 +173,8 @@ class Measurement:
     calibration_id: str | None
     created_at: str = field(default_factory=utc_now_iso)
     note: str = ""
+    blocked_reason: str = ""  # why no real length was given
+    blocked_status: str = ""  # ScaleStatus value when blocked without a calibration (e.g. "invalid")
 
     def to_dict(self) -> dict:
         return {
@@ -184,6 +186,8 @@ class Measurement:
             "calibration_id": self.calibration_id,
             "created_at": self.created_at,
             "note": self.note,
+            "blocked_reason": self.blocked_reason,
+            "blocked_status": self.blocked_status,
         }
 
     @staticmethod
@@ -197,4 +201,6 @@ class Measurement:
             calibration_id=d.get("calibration_id"),
             created_at=d.get("created_at", ""),
             note=d.get("note", ""),
+            blocked_reason=d.get("blocked_reason", ""),
+            blocked_status=d.get("blocked_status", ""),
         )
