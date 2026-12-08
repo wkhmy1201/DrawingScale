@@ -115,6 +115,24 @@ class MupdfDocument(PdfDocument):
                     segs.append((float(p.x), float(p.y), float(q.x), float(q.y)))
         return segs
 
+    def text_lines(self, index: int):
+        """Words grouped into lines. Verified: get_text() coordinates are in the
+        same page space as get_drawings() (unrotated, CropBox origin, UserUnit applied)."""
+        groups: dict[tuple[int, int], list] = {}
+        for x0, y0, x1, y1, word, block, line, _wno in self._doc[index].get_text("words"):
+            groups.setdefault((block, line), []).append((x0, y0, x1, y1, word))
+        out = []
+        for key in sorted(groups):
+            ws = groups[key]
+            bbox = (
+                float(min(w[0] for w in ws)),
+                float(min(w[1] for w in ws)),
+                float(max(w[2] for w in ws)),
+                float(max(w[3] for w in ws)),
+            )
+            out.append((bbox, " ".join(w[4] for w in ws)))
+        return out
+
     def close(self) -> None:
         self._dl.clear()
         self._doc.close()

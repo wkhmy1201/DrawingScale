@@ -78,6 +78,10 @@ class PdfDocument(ABC):
     def line_segments(self, index: int) -> list[tuple[float, float, float, float]]:
         """Straight vector segments in page coordinates (for future snapping)."""
 
+    def text_lines(self, index: int) -> list[tuple[tuple[float, float, float, float], str]]:
+        """Text lines as ((x0, y0, x1, y1) in page coordinates, text). Optional."""
+        return []
+
     @abstractmethod
     def close(self) -> None: ...
 

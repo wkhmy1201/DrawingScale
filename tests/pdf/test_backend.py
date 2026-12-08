@@ -71,3 +71,20 @@ def test_backend_render_alignment(opened, record, scale):
     # 0.5 device px covers it in the uncertainty model.
     tol = 0.5 / scale
     record(f"render offset @ {scale:g} px/pt", 0.0, worst, tol, unit="pt", file="ref_geometry.pdf")
+
+
+@pytest.mark.parametrize("idx", [0, 5, 7, 11, 15, 47])
+def test_text_lines_in_page_coordinates(reference_pdfs, idx):
+    """Text positions use the same page space as everything else (rotation/UU/crop)."""
+    from tests.make_reference import geometry_set
+
+    spec = geometry_set()[idx]
+    doc = MupdfBackend().open(reference_pdfs["geometry"], compute_hash=False)
+    try:
+        lines = doc.text_lines(idx)
+    finally:
+        doc.close()
+    [(bbox, text)] = [(b, t) for b, t in lines if t == spec.name]
+    bx, by = spec.user_to_page(*spec.mm_to_user(10.0, spec.drawing_h_mm - 12.0))  # text origin (baseline)
+    assert abs(bbox[0] - bx) < 0.5
+    assert bbox[1] < by <= bbox[3] + 0.5
