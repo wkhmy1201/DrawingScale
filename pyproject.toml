@@ -1,0 +1,15 @@
+[project]
+name = "drawingscale"
+version = "0.1.0"
+description = "Accurate A-to-B measurement on engineering drawing PDFs"
+requires-python = ">=3.12"
+license = { text = "AGPL-3.0-or-later" }
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-ra"
+qt_api = "pyside6"
+markers = [
+    "gui: tests that create Qt widgets",
+]
