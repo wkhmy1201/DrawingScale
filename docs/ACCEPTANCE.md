@@ -12,7 +12,7 @@
 ## 0. 准备
 
 1. 安装 Python 3.12（Windows 从 python.org 下载，安装时勾选 “Add python.exe to PATH”）。
-2. 取得代码（私有仓库，需要已登录有权限的 GitHub 账号）：
+2. 取得代码（公开仓库，不用登录）：
 
    ```bash
    git clone https://github.com/wkhmy1201/DrawingScale.git
@@ -138,7 +138,7 @@
 
 ## 5. 发回
 
-把这些发回来（直接贴到对话里，或提交到仓库的新分支 `acceptance-results` 再推送）：
+把这些发回来（直接贴到对话里，或用其他私下的方式传）。**不要提交或推送到 GitHub：这个仓库是公开的，报告里有图号和比例等图纸资料。**
 
 1. `ACMV_验收报告.md`（第 4 步生成的）
 2. `docs\TEST_REPORT.md`（第 1 步生成的）
